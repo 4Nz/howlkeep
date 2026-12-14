@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>howlkeep</title>
+<style>
+:root{color-scheme:dark;--ivory:#fff9e7;--gold:#ffe29b;--margin:clamp(22px,2.66vw,48px);--map:clamp(120px,min(13.3vw,20vh),178px);font:15px/1.45 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ivory);user-select:none;-webkit-user-select:none}
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden;background:#86c7eb;width:100%;height:100%}
+[hidden]{display:none!important}
+#view,#hud,#loading,#overlay{position:absolute;inset:0;width:100%;height:100%}
+#view{touch-action:none;cursor:grab;outline:none}
+#view:active{cursor:grabbing}
+#loading{display:grid;place-content:center;letter-spacing:5px;text-align:center;background:linear-gradient(#375b72,#679895);z-index:4}
+#hud{pointer-events:none;text-shadow:0 2px 3px #1429369c,0 0 12px #1a31468c;background:linear-gradient(#14355e44,transparent 19%,transparent 80%,#10271c68)}
+button{color:inherit;font:inherit;border:0;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:background .15s,transform .15s}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+button:hover{transform:translateY(-2px);color:#fff}
+button:active{transform:translateY(1px)}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.serif{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif}
+#location{position:absolute;left:var(--margin);top:calc(var(--margin) * .85);display:flex;align-items:center;gap:16px}
+#emblem{width:58px;height:58px;color:#fff2c9;stroke-width:1.5;filter:drop-shadow(0 2px 3px #1d53769c)}
+#region{font-size:clamp(24px,2.25vw,34px);letter-spacing:.16em;font-weight:bold;line-height:1.25}
+#sub{display:flex;align-items:center;font-size:13px;gap:10px;letter-spacing:.13em;margin-top:4px;font-weight:500}
+#time{font-variant-numeric:tabular-nums;letter-spacing:.11em}
+#sub i{width:4px;height:4px;background:var(--gold);transform:rotate(45deg)}
+#compass{position:absolute;top:19px;left:50%;width:min(34vw,416px);height:64px;transform:translateX(-50%);filter:drop-shadow(0 1px 2px #213a56ab)}
+#miniButton{position:absolute;top:calc(var(--margin)*.93);right:var(--margin);width:var(--map);height:var(--map);border-radius:100%;border:2px solid #fff4cd;box-shadow:0 0 0 2px #4b47398a,inset 0 0 0 2px #3f4531aa,0 4px 15px #192e4970;background:#a2b975}
+#miniButton:before{content:"";position:absolute;inset:4px;border:1px solid #ffffd9d6;border-radius:50%;z-index:1;box-shadow:0 0 0 3px #352e2477,inset 0 0 12px #40321c96}
+#mini{width:100%;height:100%;border-radius:100%}
+#north{position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:2;color:#fff5d5;font:bold 15px Georgia;text-shadow:0 1px 3px #231914}
+#north:before{content:"";position:absolute;background:#554833;border:1px solid #ffe6a7;inset:-3px -6px;transform:rotate(45deg);z-index:-1}
+#mapKey{position:absolute;bottom:3px;right:6px;z-index:2;font:600 12px -apple-system,sans-serif;background:#3d483f;border:1px solid #fff7d3;border-radius:6px;padding:3px 6px;box-shadow:0 1px 5px #241c1980}
+#keys,#tools{position:absolute;display:flex;align-items:center;bottom:calc(var(--margin)*.86)}
+#keys{left:var(--margin);gap:clamp(15px,2.1vw,34px);font-size:14px;letter-spacing:.08em;font-weight:500}
+.hint{display:inline-flex;align-items:center;gap:9px}
+kbd{font:600 12px/1.4 -apple-system,system-ui;min-width:23px;height:24px;letter-spacing:0;display:inline-grid;place-content:center;background:#1f302e6e;border:1px solid #fffae5df;border-radius:5px;box-shadow:0 1.5px #ede8cfb3,0 1px 5px #1e291961;padding:0 6px}
+.letters{display:flex;gap:3px}
+.letters kbd{padding:0 4px}
+.hint svg{height:25px;width:20px;filter:drop-shadow(0 1px 2px #1429369c)}
+#tools{right:var(--margin);gap:13px;bottom:calc(var(--margin)*.66)}
+.round{width:42px;height:42px;border-radius:50%;border:1px solid #fff8d7d9;background:#20353873;box-shadow:inset 0 0 0 3px #192a271e,0 2px 7px #1b2a293d;backdrop-filter:blur(8px)}
+.round svg{width:21px;height:21px}
+.round:hover{background:#2d4946b5}
+#toast{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);padding:11px 65px;background:linear-gradient(90deg,transparent,#182f36c9 20% 80%,transparent);opacity:0;transition:opacity .35s;font-size:17px;letter-spacing:.1em;white-space:nowrap}
+#toast.show{opacity:1}
+#overlay{background:#142b38a1;backdrop-filter:blur(9px);display:grid;place-items:center;z-index:3}
+#panel{text-align:center;max-height:95vh;max-width:95vw;overflow:auto;padding:18px 30px}
+h1{font-size:34px;font-weight:600;letter-spacing:.2em;margin:0 0 8px}
+#close{position:absolute;right:var(--margin);top:var(--margin)}
+.orn{color:var(--gold);font-size:13px;letter-spacing:.21em;display:flex;align-items:center;justify-content:center;gap:13px;margin:0 0 14px}
+.orn:before,.orn:after{content:'';width:65px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn:after{transform:rotate(180deg)}
+#chart{border-radius:8px;width:min(55vh,530px,68vw);aspect-ratio:1;display:block;margin:18px auto 13px;box-shadow:0 0 0 2px #634a33aa,0 0 0 4px #ffebbe,0 8px 29px #14223481}
+#destinations{display:flex;justify-content:center;gap:10px;margin-top:17px}
+.action{border:1px solid #ffedc09e;letter-spacing:.12em;gap:9px;min-height:44px;padding:10px 18px;border-radius:7px;background:#193b4096}
+.action:hover{background:#6a8064}
+#destinations .action{font-size:14px}
+#destinations kbd{height:20px;min-width:19px;background:#ffffff14}
+#manual{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px;border-block:1px solid #f5dc9980;text-align:left;padding:24px 0;margin:24px auto}
+#manual span{color:#fff8e6}#manual b{color:var(--gold);font-size:14px;margin-right:11px}
+#pauseMenu .action{width:230px;margin:12px auto}
+.primary{background:#ffebbe;color:#204041;font-weight:bold}
+.primary:hover{background:#fff5dc;color:#204041}
+small{font-size:14px;letter-spacing:.06em;color:#fff8e4}
+@media(max-width:850px),(max-height:540px){
+:root{--margin:19px;--map:106px}#keys{font-size:12px;gap:13px}#keys .hint{gap:6px}#keys .hideSmall{display:none}
+#location{gap:9px}#emblem{height:44px;width:44px}#region{font-size:21px}#compass{width:29vw;top:9px}
+#mapMenu h1{display:none}#chart{width:min(55vh,55vw)}.action{padding:7px 10px}
+}
+</style></head>
+<body>
+<canvas id="view" tabindex="0" aria-label="操控 howlkeep，使用 WASD 或方向键移动"></canvas>
+<div id="loading"><h1 class="serif">howlkeep</h1><span id="loadText">正在绘制山野…</span></div>
+<div id="hud">
+  <div id="location">
+    <svg id="emblem" viewBox="0 0 64 64">
+      <g id="sun"><circle cx="32" cy="32" r="13" fill="#ffe094" stroke="#fff9dc" stroke-width="2"/>
+      <circle cx="32" cy="32" r="18" stroke-dasharray="1 4.65"/>
+      <path d="M32 2L34 10 32 14 30 10Z M62 32L54 34 50 32 54 30Z M32 62L30 54 32 50 34 54Z M2 32L10 30 14 32 10 34Z" fill="#fff4cd"/>
+      <path d="M11 11l8 8 M53 11l-8 8 M11 53l8-8 M53 53l-8-8 M22 8l2 6 M42 8l-2 6 M56 22l-6 2 M56 42l-6-2 M42 56l-2-6 M22 56l2-6 M8 42l6-2 M8 22l6 2"/></g>
+      <path id="flake" style="display:none" d="M32 4V60 M8 18L56 46 M8 46L56 18 M25 10L32 17 39 10 M25 54L32 47 39 54 M10 27L19 24 17 15 M47 49L45 40 54 37 M10 37L19 40 17 49 M47 15L45 24 54 27" stroke-width="3"/>
+    </svg>
+    <div><div id="region" class="serif">风铃草原</div><div id="sub"><span id="time">10:24</span><i></i><span id="weather">晴朗</span></div></div>
+  </div>
+  <canvas width="832" height="128" id="compass"></canvas>
+  <button id="miniButton" title="旅行地图 (M)" aria-label="旅行地图"><canvas id="mini" width="360" height="360"></canvas><span id="north">N</span><span id="mapKey">M</span></button>
+  <div id="keys">
+    <span class="hint"><span class="letters"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>移动</span>
+    <span class="hint"><kbd>Shift</kbd>加速</span>
+    <span class="hint"><svg viewBox="0 0 20 26"><rect x="2" y="1" width="16" height="24" rx="8"/><path d="M10 2V11H2M10 11H18"/><path d="M9 3Q4 3 4 10H9Z" fill="currentColor" stroke="none"/></svg>旋转视角</span>
+    <span class="hint hideSmall"><svg viewBox="0 0 20 26"><rect x="2" y="1" width="16" height="24" rx="8"/><path d="M10 6V11" stroke-width="3"/></svg>缩放</span>
+    <span class="hint hideSmall"><kbd>M</kbd>地图</span>
+  </div>
+  <div id="tools">
+    <button class="round" id="audio" aria-label="开启声音" title="开启声音 (V)"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="wave" d="M16 10L21 15M21 10L16 15"/></svg></button>
+    <button class="round" id="pause" aria-label="暂停" title="暂停 (Esc)"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" style="fill:currentColor;stroke:none"><rect x="5.5" y="4.5" width="4.25" height="15" rx="1.25"/><rect x="14.25" y="4.5" width="4.25" height="15" rx="1.25"/></svg></button>
+  </div>
+  <div id="toast" role="status"></div>
+</div>
+<div id="overlay" hidden>
+  <button class="round" id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+  <div id="panel">
+  <section id="mapMenu"><h1 class="serif">云野行迹</h1>
+    <div id="found" class="orn"></div>
+    <canvas id="chart" width="1000" height="1000"></canvas>
+    <small>靠近地标收集印记 · 选择下方地区可直接前往</small>
+    <div id="destinations"><button class="action" data-index="0"><kbd>1</kbd>风铃草原</button><button class="action" data-index="1"><kbd>2</kbd>苍岩山脉</button><button class="action" data-index="2"><kbd>3</kbd>白羽雪原</button></div>
+  </section>
+  <section id="pauseMenu">
+    <h1 class="serif">howlkeep</h1><div class="orn">旅途暂停</div>
+    <small>驾驶步行城堡，寻访磨坊、钟楼与灯塔。</small>
+    <div id="manual">
+      <span><b>W A S D / 方向键</b>移动</span><span><b>Shift</b>按住加速</span>
+      <span><b>鼠标拖动</b>环绕观察</span><span><b>滚轮</b>调整远近</span>
+      <span><b>1 · 2 · 3</b>切换地区</span><span><b>M</b>旅行地图</span>
+      <span><b>R</b>复位视角</span><span><b>H</b>隐藏界面</span>
+      <span><b>C</b>自动环绕</span><span><b>V</b>开关声音</span><span><b>Esc</b>暂停 / 继续</span><span><b>触控板</b>双指缩放</span>
+    </div>
+    <button class="action primary" id="resume">继续旅程</button>
+    <button class="action" id="openMap">旅行地图</button>
+  </section></div>
+</div>
+<!-- bundle -->
+</body></html>

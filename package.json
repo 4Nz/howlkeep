@@ -1,0 +1,16 @@
+{
+  "name": "howlkeep",
+  "version": "1.0.0",
+  "description": "驾驶步行城堡，在草原、山脉和雪原之间自由漫游的轻量 3D 游戏。",
+  "license": "MIT",
+  "repository": "github:4Nz/howlkeep",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.cjs",
+    "mac": "npm run build && sh mac/build.sh",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.25.10" }
+}
